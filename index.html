@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bigg3rCoin — Wallet (Base Sepolia)</title>
+<title>Bigg3rCoin — Wallet (Ethereum Sepolia)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap');
@@ -134,13 +134,13 @@ body{
 <body>
 <div class="wrap">
   <div class="brand">BIGG<span>3R</span>COIN</div>
-  <div class="subtitle">BASE SEPOLIA TESTNET — WALLET-BASED IDENTITY</div>
+  <div class="subtitle">ETHEREUM SEPOLIA TESTNET — WALLET-BASED IDENTITY</div>
 
   <div class="setup-note">
     <strong>Setup required:</strong> This page needs a deployed Bigg3rCoin contract address to work.
-    Deploy Bigg3rCoin.sol on Base Sepolia (instructions in the contract file), then paste the deployed
+    Deploy Bigg3rCoin.sol on Ethereum Sepolia (instructions in the contract file), then paste the deployed
     address into <code>CONTRACT_ADDRESS</code> near the top of the script below, and reload this page.
-    If MetaMask isn't on Base Sepolia yet, this page will offer to add/switch it for you automatically.
+    If MetaMask isn't on Ethereum Sepolia yet, this page will offer to add/switch it for you automatically.
   </div>
 
   <div class="card">
@@ -176,7 +176,7 @@ body{
 
 <script>
 // ---- Paste your deployed Sepolia contract address here after deploying Bigg3rCoin.sol ----
-const CONTRACT_ADDRESS = "0x00000000000000000000000000000000000000";
+const CONTRACT_ADDRESS = "0x71eADf5E9B0C3Ddf059AC94CBB0A00747252d92c";
 
 const ABI = [
   "function name() view returns (string)",
@@ -186,14 +186,14 @@ const ABI = [
   "function transfer(address to, uint256 value) returns (bool)"
 ];
 
-const BASE_SEPOLIA_CHAIN_ID = 84532n;
+const SEPOLIA_CHAIN_ID = 11155111n;
 
-const BASE_SEPOLIA_PARAMS = {
-  chainId: '0x' + (84532).toString(16),
-  chainName: 'Base Sepolia',
+const SEPOLIA_PARAMS = {
+  chainId: '0x' + (11155111).toString(16),
+  chainName: 'Sepolia',
   nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
-  rpcUrls: ['https://sepolia.base.org'],
-  blockExplorerUrls: ['https://sepolia.basescan.org']
+  rpcUrls: ['https://rpc.sepolia.org'],
+  blockExplorerUrls: ['https://sepolia.etherscan.io']
 };
 
 let provider, signer, contract, userAddress;
@@ -260,12 +260,12 @@ async function connectWallet(){
     const network = await provider.getNetwork();
     networkName.textContent = network.name + ' (chainId ' + network.chainId + ')';
 
-    if(network.chainId !== BASE_SEPOLIA_CHAIN_ID){
-      connectStatus.innerHTML = 'Connected, but you are not on Base Sepolia. <a href="#" id="switchNetBtn" style="color: var(--floodlight);">Switch network</a>';
+    if(network.chainId !== SEPOLIA_CHAIN_ID){
+      connectStatus.innerHTML = 'Connected, but you are not on Ethereum Sepolia. <a href="#" id="switchNetBtn" style="color: var(--floodlight);">Switch network</a>';
       connectStatus.className = 'status-line err';
       document.getElementById('switchNetBtn').onclick = async (e) => {
         e.preventDefault();
-        await switchToBaseSepolia();
+        await switchToSepolia();
       };
     } else {
       connectStatus.textContent = 'Connected.';
@@ -284,11 +284,11 @@ async function connectWallet(){
   }
 }
 
-async function switchToBaseSepolia(){
+async function switchToSepolia(){
   try{
     await window.ethereum.request({
       method: 'wallet_switchEthereumChain',
-      params: [{ chainId: BASE_SEPOLIA_PARAMS.chainId }]
+      params: [{ chainId: SEPOLIA_PARAMS.chainId }]
     });
   }catch(switchErr){
     // Chain not added yet — add it, then switch
@@ -296,10 +296,10 @@ async function switchToBaseSepolia(){
       try{
         await window.ethereum.request({
           method: 'wallet_addEthereumChain',
-          params: [BASE_SEPOLIA_PARAMS]
+          params: [SEPOLIA_PARAMS]
         });
       }catch(addErr){
-        connectStatus.textContent = 'Could not add Base Sepolia: ' + (addErr.message || addErr);
+        connectStatus.textContent = 'Could not add Sepolia: ' + (addErr.message || addErr);
         connectStatus.className = 'status-line err';
         return;
       }
